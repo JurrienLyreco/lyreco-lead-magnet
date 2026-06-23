@@ -1,0 +1,857 @@
+<h2 class="sr-only">Lyreco Workplace Cost Audit — interactive calculator that estimates your annual office savings potential</h2>
+
+<style>
+:root {
+  --ly-blue: #003DA5;
+  --ly-navy: #001F5B;
+  --ly-yellow: #FFD100;
+  --ly-yellow-dark: #C4A200;
+  --ly-bg: #F5F7FA;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+#audit-root {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  background: var(--color-background-primary);
+  border-radius: var(--border-radius-lg);
+  border: 0.5px solid var(--color-border-tertiary);
+  overflow: hidden;
+  min-height: 520px;
+}
+
+.audit-hero {
+  background: var(--ly-blue);
+  padding: 2.5rem 2rem 2rem;
+  color: #fff;
+  text-align: center;
+}
+.audit-hero .badge {
+  display: inline-block;
+  background: var(--ly-yellow);
+  color: var(--ly-navy);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+}
+.audit-hero h1 {
+  font-size: 24px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: .5rem;
+  line-height: 1.3;
+}
+.audit-hero p {
+  font-size: 15px;
+  color: rgba(255,255,255,.75);
+  max-width: 440px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.progress-bar-wrap {
+  background: rgba(255,255,255,.15);
+  height: 3px;
+  border-radius: 2px;
+  margin-top: 1.5rem;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ly-yellow);
+  transition: width .4s ease;
+}
+
+.audit-body {
+  padding: 2rem;
+}
+
+.step { display: none; }
+.step.active { display: block; }
+
+.step-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: .5rem;
+}
+.step-question {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 1.5rem;
+  line-height: 1.4;
+}
+
+.option-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.option-btn {
+  border: 0.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+  border-radius: var(--border-radius-md);
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s, background .15s;
+  font-family: inherit;
+}
+.option-btn .opt-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  display: block;
+}
+.option-btn .opt-sub {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  display: block;
+  margin-top: 2px;
+}
+.option-btn:hover {
+  border-color: var(--ly-blue);
+  background: var(--color-background-secondary);
+}
+.option-btn.selected {
+  border-color: var(--ly-blue);
+  border-width: 1.5px;
+  background: #E8F0FF;
+}
+
+.slider-row {
+  margin-bottom: 1.5rem;
+}
+.slider-val {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--ly-blue);
+  margin-bottom: .5rem;
+}
+.slider-val span { font-size: 16px; font-weight: 400; color: var(--color-text-secondary); }
+input[type=range] {
+  width: 100%;
+  accent-color: var(--ly-blue);
+}
+
+.next-btn {
+  background: var(--ly-blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--border-radius-md);
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .15s, transform .1s;
+  width: 100%;
+}
+.next-btn:hover { background: var(--ly-navy); }
+.next-btn:active { transform: scale(.98); }
+.next-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+.back-link {
+  display: inline-block;
+  margin-top: .75rem;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+  padding: 0;
+}
+.back-link:hover { color: var(--color-text-primary); }
+
+.teaser-score-wrap {
+  text-align: center;
+  padding: 1rem 0;
+}
+.score-ring {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 1.5rem;
+}
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring .score-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.score-number {
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--ly-blue);
+  line-height: 1;
+}
+.score-text {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-top: 2px;
+}
+
+.teaser-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin: 1.5rem 0;
+}
+.teaser-card {
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  padding: .75rem;
+  text-align: center;
+}
+.teaser-card .tc-label {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: .25rem;
+}
+.teaser-card .tc-val {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+.tc-val.blurred {
+  filter: blur(5px);
+  user-select: none;
+  pointer-events: none;
+}
+
+.gate-box {
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-lg);
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+.gate-box h3 {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: .25rem;
+}
+.gate-box p {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.email-row {
+  display: flex;
+  gap: 8px;
+}
+.email-row input[type=email] {
+  flex: 1;
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+}
+.email-row input[type=email]:focus {
+  outline: none;
+  border-color: var(--ly-blue);
+  box-shadow: 0 0 0 3px rgba(0,61,165,.12);
+}
+.reveal-btn {
+  background: var(--ly-yellow);
+  color: var(--ly-navy);
+  border: none;
+  border-radius: var(--border-radius-md);
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: background .15s;
+}
+.reveal-btn:hover { background: var(--ly-yellow-dark); color: #fff; }
+
+.privacy-note {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-top: .5rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.results-section { display: none; }
+.results-section.visible { display: block; }
+
+.result-hero {
+  background: var(--ly-blue);
+  padding: 1.5rem 2rem;
+  color: #fff;
+  text-align: center;
+}
+.result-hero .savings-label {
+  font-size: 13px;
+  color: rgba(255,255,255,.7);
+  margin-bottom: .25rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.result-hero .savings-amount {
+  font-size: 48px;
+  font-weight: 500;
+  color: var(--ly-yellow);
+  line-height: 1;
+}
+.result-hero .savings-sub {
+  font-size: 14px;
+  color: rgba(255,255,255,.75);
+  margin-top: .5rem;
+}
+
+.results-body {
+  padding: 1.5rem 2rem;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+.bk-card {
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 1rem;
+}
+.bk-card .bk-icon {
+  font-size: 20px;
+  color: var(--ly-blue);
+  margin-bottom: .5rem;
+}
+.bk-card .bk-title {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--color-text-secondary);
+  margin-bottom: .25rem;
+}
+.bk-card .bk-saving {
+  font-size: 22px;
+  font-weight: 500;
+  color: #0F6E56;
+}
+.bk-card .bk-detail {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.recs-section { margin-bottom: 1.5rem; }
+.recs-section h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: .75rem;
+}
+.rec-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: .75rem 0;
+  border-top: 0.5px solid var(--color-border-tertiary);
+}
+.rec-item:last-child { border-bottom: 0.5px solid var(--color-border-tertiary); }
+.rec-num {
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ly-blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.rec-body .rec-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+}
+.rec-body .rec-desc {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.cta-bar {
+  background: #E8F0FF;
+  border-radius: var(--border-radius-md);
+  padding: 1.25rem;
+  text-align: center;
+}
+.cta-bar p {
+  font-size: 14px;
+  color: #003DA5;
+  margin-bottom: .75rem;
+}
+.cta-bar a {
+  display: inline-block;
+  background: var(--ly-blue);
+  color: #fff;
+  text-decoration: none;
+  border-radius: var(--border-radius-md);
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 500;
+}
+</style>
+
+<div id="audit-root">
+  <div id="quiz-section">
+    <div class="audit-hero">
+      <div class="badge">Free workplace audit</div>
+      <h1>How much is your workplace really costing you?</h1>
+      <p>Answer 5 quick questions and discover your hidden efficiency gaps — and what you could save this year.</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="audit-body">
+
+      <div class="step active" id="step-0">
+        <div class="step-label">Question 1 of 5</div>
+        <div class="step-question">How many employees work at your location?</div>
+        <div class="option-grid" style="grid-template-columns:1fr 1fr;">
+          <button class="option-btn" data-val="10" onclick="selectOpt(this,0)">
+            <span class="opt-label">1 – 20</span>
+            <span class="opt-sub">Small team</span>
+          </button>
+          <button class="option-btn" data-val="40" onclick="selectOpt(this,0)">
+            <span class="opt-label">21 – 60</span>
+            <span class="opt-sub">Mid-size office</span>
+          </button>
+          <button class="option-btn" data-val="125" onclick="selectOpt(this,0)">
+            <span class="opt-label">61 – 200</span>
+            <span class="opt-sub">Larger office</span>
+          </button>
+          <button class="option-btn" data-val="350" onclick="selectOpt(this,0)">
+            <span class="opt-label">200+</span>
+            <span class="opt-sub">Enterprise site</span>
+          </button>
+        </div>
+        <button class="next-btn" onclick="nextStep()" id="next-0" disabled>Continue</button>
+      </div>
+
+      <div class="step" id="step-1">
+        <div class="step-label">Question 2 of 5</div>
+        <div class="step-question">How many hot drinks does each employee consume per working day?</div>
+        <div class="slider-row">
+          <div class="slider-val" id="drinks-val">2 <span>cups / person / day</span></div>
+          <input type="range" min="1" max="6" step="1" value="2" id="drinks-slider" oninput="updateSlider('drinks-slider','drinks-val',' cups / person / day')">
+        </div>
+        <button class="next-btn" onclick="nextStep()">Continue</button>
+        <button class="back-link" onclick="prevStep()">Back</button>
+      </div>
+
+      <div class="step" id="step-2">
+        <div class="step-label">Question 3 of 5</div>
+        <div class="step-question">What is your current monthly budget for office supplies (excluding coffee)?</div>
+        <div class="option-grid">
+          <button class="option-btn" data-val="500" onclick="selectOpt(this,2)">
+            <span class="opt-label">Under €500</span>
+            <span class="opt-sub">Light usage</span>
+          </button>
+          <button class="option-btn" data-val="1500" onclick="selectOpt(this,2)">
+            <span class="opt-label">€500 – €2,500</span>
+            <span class="opt-sub">Moderate spend</span>
+          </button>
+          <button class="option-btn" data-val="5000" onclick="selectOpt(this,2)">
+            <span class="opt-label">€2,500 – €7,500</span>
+            <span class="opt-sub">High volume</span>
+          </button>
+          <button class="option-btn" data-val="12000" onclick="selectOpt(this,2)">
+            <span class="opt-label">€7,500+</span>
+            <span class="opt-sub">Large procurement</span>
+          </button>
+        </div>
+        <button class="next-btn" onclick="nextStep()" id="next-2" disabled>Continue</button>
+        <button class="back-link" onclick="prevStep()">Back</button>
+      </div>
+
+      <div class="step" id="step-3">
+        <div class="step-label">Question 4 of 5</div>
+        <div class="step-question">How often do you run out of essential supplies before re-ordering?</div>
+        <div class="option-grid" style="grid-template-columns:1fr 1fr;">
+          <button class="option-btn" data-val="0" onclick="selectOpt(this,3)">
+            <span class="opt-label">Rarely</span>
+            <span class="opt-sub">Good control</span>
+          </button>
+          <button class="option-btn" data-val="1" onclick="selectOpt(this,3)">
+            <span class="opt-label">Occasionally</span>
+            <span class="opt-sub">Once a month</span>
+          </button>
+          <button class="option-btn" data-val="2" onclick="selectOpt(this,3)">
+            <span class="opt-label">Regularly</span>
+            <span class="opt-sub">Weekly</span>
+          </button>
+          <button class="option-btn" data-val="3" onclick="selectOpt(this,3)">
+            <span class="opt-label">Very often</span>
+            <span class="opt-sub">Multiple times/week</span>
+          </button>
+        </div>
+        <button class="next-btn" onclick="nextStep()" id="next-3" disabled>Continue</button>
+        <button class="back-link" onclick="prevStep()">Back</button>
+      </div>
+
+      <div class="step" id="step-4">
+        <div class="step-label">Question 5 of 5</div>
+        <div class="step-question">Do you have a dedicated person managing procurement and supplier relationships?</div>
+        <div class="option-grid" style="grid-template-columns:1fr 1fr;">
+          <button class="option-btn" data-val="0" onclick="selectOpt(this,4)">
+            <span class="opt-label">Yes, dedicated</span>
+            <span class="opt-sub">Full-time or part-time</span>
+          </button>
+          <button class="option-btn" data-val="1" onclick="selectOpt(this,4)">
+            <span class="opt-label">It's shared</span>
+            <span class="opt-sub">Among team members</span>
+          </button>
+          <button class="option-btn" data-val="2" onclick="selectOpt(this,4)">
+            <span class="opt-label">Ad hoc only</span>
+            <span class="opt-sub">When needed</span>
+          </button>
+          <button class="option-btn" data-val="3" onclick="selectOpt(this,4)">
+            <span class="opt-label">No structure</span>
+            <span class="opt-sub">Anyone orders anything</span>
+          </button>
+        </div>
+        <button class="next-btn" onclick="showTeaser()" id="next-4" disabled>Calculate my savings</button>
+        <button class="back-link" onclick="prevStep()">Back</button>
+      </div>
+
+      <div class="step" id="step-teaser">
+        <div class="teaser-score-wrap">
+          <div class="score-ring">
+            <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Workplace efficiency score ring">
+              <circle cx="70" cy="70" r="58" fill="none" stroke="var(--color-border-tertiary)" stroke-width="10"/>
+              <circle cx="70" cy="70" r="58" fill="none" stroke="var(--ly-blue)" stroke-width="10"
+                stroke-dasharray="364.4" stroke-dashoffset="364.4" id="ring-progress" stroke-linecap="round"
+                style="transition: stroke-dashoffset 1.2s ease;"/>
+            </svg>
+            <div class="score-label">
+              <div class="score-number" id="score-display">—</div>
+              <div class="score-text">efficiency<br>score</div>
+            </div>
+          </div>
+
+          <div style="font-size:15px; color:var(--color-text-secondary); margin-bottom:.25rem;">Your estimated annual savings potential</div>
+          <div style="font-size:36px; font-weight:500; color:var(--ly-blue); filter:blur(7px); user-select:none;" id="savings-teaser">€ 12,840</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:.25rem;">Unlock your full breakdown below</div>
+
+          <div class="teaser-cards">
+            <div class="teaser-card">
+              <div class="tc-label">Coffee</div>
+              <div class="tc-val blurred" id="t-coffee">€3,200</div>
+            </div>
+            <div class="teaser-card">
+              <div class="tc-label">Supplies</div>
+              <div class="tc-val blurred" id="t-supply">€5,900</div>
+            </div>
+            <div class="teaser-card">
+              <div class="tc-label">Productivity</div>
+              <div class="tc-val blurred" id="t-prod">€3,740</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gate-box">
+          <h3>Unlock your personalised savings report</h3>
+          <p>Enter your work email to receive your full breakdown — including category-by-category analysis and your top 3 recommended actions.</p>
+          <div class="email-row">
+            <input type="email" id="email-input" placeholder="you@yourcompany.com" oninput="validateEmail()">
+            <button class="reveal-btn" id="reveal-btn" onclick="revealResults()" disabled>Unlock report</button>
+          </div>
+          <div class="privacy-note">
+            <i class="ti ti-lock" style="font-size:12px;" aria-hidden="true"></i>
+            No spam. Your data is used only to send your report and relevant Lyreco updates.
+          </div>
+        </div>
+        <button class="back-link" onclick="prevStep()">Retake quiz</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="results-section" id="results-section">
+    <div class="result-hero">
+      <div class="savings-label">Your annual savings potential</div>
+      <div class="savings-amount" id="res-total">€0</div>
+      <div class="savings-sub" id="res-sub">Based on your answers, here's where the money is going.</div>
+    </div>
+
+    <div class="results-body">
+      <div class="breakdown-grid">
+        <div class="bk-card">
+          <i class="ti ti-coffee bk-icon" aria-hidden="true"></i>
+          <div class="bk-title">Coffee management</div>
+          <div class="bk-saving" id="res-coffee">€0</div>
+          <div class="bk-detail" id="res-coffee-detail">Loading…</div>
+        </div>
+        <div class="bk-card">
+          <i class="ti ti-package bk-icon" aria-hidden="true"></i>
+          <div class="bk-title">Supply consolidation</div>
+          <div class="bk-saving" id="res-supply">€0</div>
+          <div class="bk-detail" id="res-supply-detail">Loading…</div>
+        </div>
+        <div class="bk-card">
+          <i class="ti ti-clock bk-icon" aria-hidden="true"></i>
+          <div class="bk-title">Procurement time</div>
+          <div class="bk-saving" id="res-proc">€0</div>
+          <div class="bk-detail" id="res-proc-detail">Loading…</div>
+        </div>
+        <div class="bk-card">
+          <i class="ti ti-alert-triangle bk-icon" aria-hidden="true"></i>
+          <div class="bk-title">Stockout losses</div>
+          <div class="bk-saving" id="res-stock">€0</div>
+          <div class="bk-detail" id="res-stock-detail">Loading…</div>
+        </div>
+      </div>
+
+      <div style="position:relative;width:100%;height:220px;margin-bottom:1.5rem;">
+        <canvas id="breakdown-chart" role="img" aria-label="Bar chart showing savings by category"></canvas>
+      </div>
+
+      <div class="recs-section">
+        <h3>Your top 3 recommended actions</h3>
+        <div id="recs-list"></div>
+      </div>
+
+      <div class="cta-bar">
+        <p>Ready to start saving? A Lyreco workplace specialist can walk you through a free, no-obligation audit call.</p>
+        <a href="https://www.lyreco.com/contact" target="_blank" rel="noopener">Book a free consultation</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const answers = { employees: 0, drinks: 2, supplyBudget: 0, stockout: 0, procurement: 0 };
+let currentStep = 0;
+const stepIds = ['step-0','step-1','step-2','step-3','step-4','step-teaser'];
+const progressPcts = [0, 20, 40, 60, 80, 100];
+let calc = {};
+
+function selectOpt(btn, stepIdx) {
+  const grid = btn.closest('.option-grid');
+  grid.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const val = parseFloat(btn.dataset.val);
+  if (stepIdx === 0) answers.employees = val;
+  else if (stepIdx === 2) answers.supplyBudget = val;
+  else if (stepIdx === 3) answers.stockout = val;
+  else if (stepIdx === 4) answers.procurement = val;
+  const nextBtn = document.getElementById('next-' + stepIdx);
+  if (nextBtn) nextBtn.disabled = false;
+}
+
+function updateSlider(sliderId, valId, suffix) {
+  const v = document.getElementById(sliderId).value;
+  answers.drinks = parseInt(v);
+  document.getElementById(valId).innerHTML = v + ' <span>' + suffix + '</span>';
+}
+
+function nextStep() {
+  document.getElementById(stepIds[currentStep]).classList.remove('active');
+  currentStep++;
+  document.getElementById(stepIds[currentStep]).classList.add('active');
+  document.getElementById('progress').style.width = progressPcts[currentStep] + '%';
+  window.scrollTo(0,0);
+}
+
+function prevStep() {
+  document.getElementById(stepIds[currentStep]).classList.remove('active');
+  if (currentStep > 0) currentStep--;
+  document.getElementById(stepIds[currentStep]).classList.add('active');
+  document.getElementById('progress').style.width = progressPcts[currentStep] + '%';
+}
+
+function fmt(n) { return '€' + Math.round(n).toLocaleString('nl-BE'); }
+
+function calcSavings() {
+  const emp = answers.employees;
+  const drinks = answers.drinks;
+  const supBudget = answers.supplyBudget * 12;
+  const stockLevel = answers.stockout;
+  const procLevel = answers.procurement;
+
+  const workingDays = 220;
+  const cupsPerYear = emp * drinks * workingDays;
+  const currentCoffeeCost = cupsPerYear * 0.32;
+  const coffeeSaving = currentCoffeeCost * 0.18;
+
+  const benchmarkAnnual = emp * 45 * 12;
+  const supplyWastePct = stockLevel === 0 ? 0.05 : stockLevel === 1 ? 0.10 : stockLevel === 2 ? 0.16 : 0.22;
+  const supplySaving = supBudget * supplyWastePct;
+
+  const procHoursPerMonth = procLevel === 0 ? 4 : procLevel === 1 ? 10 : procLevel === 2 ? 18 : 28;
+  const hourlyRate = 45;
+  const procSaving = procHoursPerMonth * hourlyRate * 12 * 0.55;
+
+  const incidentsPerMonth = stockLevel === 0 ? 0 : stockLevel === 1 ? 2 : stockLevel === 2 ? 6 : 14;
+  const minsLostPerIncident = 15;
+  const affectedPeople = Math.max(2, Math.round(emp * 0.15));
+  const stockSaving = (incidentsPerMonth * 12 * minsLostPerIncident / 60) * affectedPeople * hourlyRate;
+
+  const total = coffeeSaving + supplySaving + procSaving + stockSaving;
+
+  const efficiencyScore = Math.min(95, Math.round(
+    100 - (supplyWastePct * 120) - (procLevel * 8) - (stockLevel * 5)
+  ));
+
+  return { coffeeSaving, supplySaving, procSaving, stockSaving, total, efficiencyScore,
+    cupsPerYear, supBudget, procHoursPerMonth, incidentsPerMonth };
+}
+
+function showTeaser() {
+  document.getElementById('next-4').disabled && null;
+  calc = calcSavings();
+
+  document.getElementById(stepIds[currentStep]).classList.remove('active');
+  currentStep = 5;
+  document.getElementById(stepIds[5]).classList.add('active');
+  document.getElementById('progress').style.width = '100%';
+
+  document.getElementById('savings-teaser').textContent = fmt(calc.total);
+  document.getElementById('t-coffee').textContent = fmt(calc.coffeeSaving);
+  document.getElementById('t-supply').textContent = fmt(calc.supplySaving);
+  document.getElementById('t-prod').textContent = fmt(calc.procSaving + calc.stockSaving);
+
+  document.getElementById('score-display').textContent = calc.efficiencyScore;
+  const circumference = 2 * Math.PI * 58;
+  const offset = circumference * (1 - calc.efficiencyScore / 100);
+  setTimeout(() => {
+    document.getElementById('ring-progress').style.strokeDashoffset = offset;
+  }, 100);
+}
+
+function validateEmail() {
+  const val = document.getElementById('email-input').value;
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  document.getElementById('reveal-btn').disabled = !ok;
+}
+
+function revealResults() {
+  const email = document.getElementById('email-input').value;
+  console.log('Lead captured:', email, 'Answers:', answers, 'Calc:', calc);
+
+  document.getElementById('quiz-section').style.display = 'none';
+  const rs = document.getElementById('results-section');
+  rs.classList.add('visible');
+
+  document.getElementById('res-total').textContent = fmt(calc.total);
+  document.getElementById('res-sub').textContent =
+    'Based on ' + answers.employees + ' employees and your current setup.';
+
+  document.getElementById('res-coffee').textContent = fmt(calc.coffeeSaving);
+  document.getElementById('res-coffee-detail').textContent =
+    Math.round(calc.cupsPerYear).toLocaleString('nl-BE') + ' cups/yr at €0.32 avg — 18% reduction via managed solution';
+
+  document.getElementById('res-supply').textContent = fmt(calc.supplySaving);
+  document.getElementById('res-supply-detail').textContent =
+    'Estimated ' + Math.round(calc.supplySaving / calc.supBudget * 100) + '% waste on €' +
+    Math.round(calc.supBudget / 1000) + 'k annual spend through consolidation';
+
+  document.getElementById('res-proc').textContent = fmt(calc.procSaving);
+  document.getElementById('res-proc-detail').textContent =
+    calc.procHoursPerMonth + ' procurement hrs/month recoverable via managed ordering';
+
+  document.getElementById('res-stock').textContent = fmt(calc.stockSaving);
+  document.getElementById('res-stock-detail').textContent =
+    calc.incidentsPerMonth + ' stockout incidents/month causing team disruption and emergency orders';
+
+  const recsData = buildRecs();
+  const recsList = document.getElementById('recs-list');
+  recsList.innerHTML = recsData.map((r,i) =>
+    '<div class="rec-item"><div class="rec-num">' + (i+1) + '</div><div class="rec-body"><div class="rec-title">' +
+    r.title + '</div><div class="rec-desc">' + r.desc + '</div></div></div>'
+  ).join('');
+
+  buildChart();
+  window.scrollTo(0,0);
+}
+
+function buildRecs() {
+  const recs = [];
+  if (calc.coffeeSaving > 500)
+    recs.push({ title: 'Switch to a managed coffee solution',
+      desc: 'A Lyreco Coffee Solution replaces ad-hoc pod and bean orders with automated replenishment, consistent quality, and usage tracking — typically reducing per-cup cost by 15–20%.' });
+  if (calc.supplySaving > 1000)
+    recs.push({ title: 'Consolidate to a single supplier contract',
+      desc: 'Fragmenting orders across multiple suppliers inflates unit prices and processing overhead. A consolidated Lyreco contract typically saves 10–22% and reduces invoices from dozens to one.' });
+  if (calc.procSaving > 500)
+    recs.push({ title: 'Automate procurement with Lyreco\'s online platform',
+      desc: 'Lyreco\'s e-procurement portal integrates with your ERP/approval flows, eliminates manual re-ordering, and gives real-time spend visibility — freeing up hours of admin each month.' });
+  if (calc.stockSaving > 200)
+    recs.push({ title: 'Enable automatic reorder thresholds',
+      desc: 'Set minimum stock levels for your top 20 items. Automatic triggers eliminate the last-minute scramble, emergency premium purchases, and the productivity drag of a stocked-out office.' });
+  if (recs.length < 3)
+    recs.push({ title: 'Schedule a free workplace efficiency review',
+      desc: 'A Lyreco specialist can benchmark your current spend against comparable organisations and identify savings specific to your category mix and team size.' });
+  return recs.slice(0, 3);
+}
+
+function buildChart() {
+  const labels = ['Coffee', 'Supplies', 'Procurement time', 'Stockout losses'];
+  const data = [calc.coffeeSaving, calc.supplySaving, calc.procSaving, calc.stockSaving].map(Math.round);
+  new Chart(document.getElementById('breakdown-chart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Potential annual saving (€)',
+        data,
+        backgroundColor: ['#003DA5','#185FA5','#378ADD','#85B7EB'],
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => '€' + ctx.parsed.y.toLocaleString('nl-BE') } }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { callback: v => '€' + Math.round(v).toLocaleString('nl-BE'), font: { size: 11 } },
+          grid: { color: 'rgba(128,128,128,.12)' }
+        },
+        x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+</script>
